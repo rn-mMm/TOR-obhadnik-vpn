@@ -1,0 +1,80 @@
+Jan 02 12:31:27.000 [notice] Tor 0.4.8.21 (git-add2400e16d88534) opening new log file.
+Jan 02 12:31:26.978 [notice] We compiled with OpenSSL 30500040: OpenSSL 3.5.4 30 Sep 2025 and we are running with OpenSSL 30500040: 3.5.4. These two versions should be binary compatible.
+Jan 02 12:31:26.995 [notice] Tor 0.4.8.21 (git-add2400e16d88534) running on Windows 8 [or later] with Libevent 2.1.12-stable, OpenSSL 3.5.4, Zlib 1.3.1, Liblzma N/A, Libzstd N/A and Unknown N/A as libc.
+Jan 02 12:31:26.995 [notice] Tor can't help you if you use it wrong! Learn how to be safe at https://support.torproject.org/faq/staying-anonymous/
+Jan 02 12:31:27.008 [notice] Configuration file "C:\Users\12369\AppData\Roaming\tor\torrc" not present, using reasonable defaults.
+Jan 02 12:31:27.010 [warn] Path for GeoIPFile (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:31:27.010 [warn] Path for GeoIPv6File (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:31:27.012 [notice] Opening Socks listener on 127.0.0.1:9050
+Jan 02 12:31:27.012 [notice] Opened Socks listener connection (ready) on 127.0.0.1:9050
+Jan 02 12:31:27.000 [notice] Set list of supported TLS groups to: ?*X25519MLKEM768 / ?SecP256r1MLKEM768 / *P-256:?X25519:P-224
+Jan 02 12:31:27.000 [notice] Bootstrapped 0% (starting): Starting
+Jan 02 12:31:28.000 [notice] Starting with guard context "default"
+Jan 02 12:31:30.000 [notice] Bootstrapped 5% (conn): Connecting to a relay
+Jan 02 12:31:30.000 [notice] Bootstrapped 10% (conn_done): Connected to a relay
+Jan 02 12:31:30.000 [notice] Bootstrapped 14% (handshake): Handshaking with a relay
+Jan 02 12:31:30.000 [notice] Bootstrapped 15% (handshake_done): Handshake with a relay done
+Jan 02 12:31:30.000 [notice] Bootstrapped 75% (enough_dirinfo): Loaded enough directory info to build circuits
+Jan 02 12:31:30.000 [notice] Bootstrapped 90% (ap_handshake_done): Handshake finished with a relay to build circuits
+Jan 02 12:31:30.000 [notice] Bootstrapped 95% (circuit_create): Establishing a Tor circuit
+Jan 02 12:31:30.000 [notice] Bootstrapped 100% (done): Done
+Jan 02 12:56:14.000 [notice] Tor 0.4.8.21 (git-add2400e16d88534) opening log file.
+Jan 02 12:56:14.580 [notice] We compiled with OpenSSL 30500040: OpenSSL 3.5.4 30 Sep 2025 and we are running with OpenSSL 30500040: 3.5.4. These two versions should be binary compatible.
+Jan 02 12:56:14.585 [notice] Tor 0.4.8.21 (git-add2400e16d88534) running on Windows 8 [or later] with Libevent 2.1.12-stable, OpenSSL 3.5.4, Zlib 1.3.1, Liblzma N/A, Libzstd N/A and Unknown N/A as libc.
+Jan 02 12:56:14.585 [notice] Tor can't help you if you use it wrong! Learn how to be safe at https://support.torproject.org/faq/staying-anonymous/
+Jan 02 12:56:14.597 [notice] Configuration file "C:\Users\12369\AppData\Roaming\tor\torrc" not present, using reasonable defaults.
+Jan 02 12:56:14.598 [warn] Path for GeoIPFile (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:56:14.598 [warn] Path for GeoIPv6File (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:56:14.599 [notice] Opening Socks listener on 127.0.0.1:9050
+Jan 02 12:56:14.599 [notice] Opened Socks listener connection (ready) on 127.0.0.1:9050
+Jan 02 12:56:14.000 [notice] Set list of supported TLS groups to: ?*X25519MLKEM768 / ?SecP256r1MLKEM768 / *P-256:?X25519:P-224
+Jan 02 12:56:14.000 [notice] Bootstrapped 0% (starting): Starting
+Jan 02 12:56:16.000 [notice] Starting with guard context "default"
+Jan 02 12:56:17.000 [notice] Bootstrapped 5% (conn): Connecting to a relay
+Jan 02 12:56:17.000 [notice] Bootstrapped 10% (conn_done): Connected to a relay
+Jan 02 12:56:18.000 [notice] Bootstrapped 14% (handshake): Handshaking with a relay
+Jan 02 12:56:18.000 [notice] Bootstrapped 15% (handshake_done): Handshake with a relay done
+Jan 02 12:56:18.000 [notice] Bootstrapped 75% (enough_dirinfo): Loaded enough directory info to build circuits
+Jan 02 12:56:18.000 [notice] Bootstrapped 90% (ap_handshake_done): Handshake finished with a relay to build circuits
+Jan 02 12:56:18.000 [notice] Bootstrapped 95% (circuit_create): Establishing a Tor circuit
+Jan 02 12:56:19.000 [notice] Bootstrapped 100% (done): Done
+Jan 02 12:57:35.000 [notice] Tor 0.4.8.21 (git-add2400e16d88534) opening log file.
+Jan 02 12:57:35.973 [notice] We compiled with OpenSSL 30500040: OpenSSL 3.5.4 30 Sep 2025 and we are running with OpenSSL 30500040: 3.5.4. These two versions should be binary compatible.
+Jan 02 12:57:35.978 [notice] Tor 0.4.8.21 (git-add2400e16d88534) running on Windows 8 [or later] with Libevent 2.1.12-stable, OpenSSL 3.5.4, Zlib 1.3.1, Liblzma N/A, Libzstd N/A and Unknown N/A as libc.
+Jan 02 12:57:35.978 [notice] Tor can't help you if you use it wrong! Learn how to be safe at https://support.torproject.org/faq/staying-anonymous/
+Jan 02 12:57:35.990 [notice] Configuration file "C:\Users\12369\AppData\Roaming\tor\torrc" not present, using reasonable defaults.
+Jan 02 12:57:35.991 [warn] Path for GeoIPFile (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:57:35.991 [warn] Path for GeoIPv6File (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 12:57:35.992 [notice] Opening Socks listener on 127.0.0.1:9050
+Jan 02 12:57:35.992 [notice] Opened Socks listener connection (ready) on 127.0.0.1:9050
+Jan 02 12:57:36.000 [notice] Set list of supported TLS groups to: ?*X25519MLKEM768 / ?SecP256r1MLKEM768 / *P-256:?X25519:P-224
+Jan 02 12:57:36.000 [notice] Bootstrapped 0% (starting): Starting
+Jan 02 12:57:37.000 [notice] Starting with guard context "default"
+Jan 02 12:57:39.000 [notice] Bootstrapped 5% (conn): Connecting to a relay
+Jan 02 12:57:39.000 [notice] Bootstrapped 10% (conn_done): Connected to a relay
+Jan 02 12:57:39.000 [notice] Bootstrapped 14% (handshake): Handshaking with a relay
+Jan 02 12:57:39.000 [notice] Bootstrapped 15% (handshake_done): Handshake with a relay done
+Jan 02 12:57:39.000 [notice] Bootstrapped 75% (enough_dirinfo): Loaded enough directory info to build circuits
+Jan 02 12:57:39.000 [notice] Bootstrapped 90% (ap_handshake_done): Handshake finished with a relay to build circuits
+Jan 02 12:57:39.000 [notice] Bootstrapped 95% (circuit_create): Establishing a Tor circuit
+Jan 02 12:57:39.000 [notice] Bootstrapped 100% (done): Done
+Jan 02 14:28:09.000 [notice] Tor 0.4.8.21 (git-add2400e16d88534) opening log file.
+Jan 02 14:28:09.078 [notice] We compiled with OpenSSL 30500040: OpenSSL 3.5.4 30 Sep 2025 and we are running with OpenSSL 30500040: 3.5.4. These two versions should be binary compatible.
+Jan 02 14:28:09.083 [notice] Tor 0.4.8.21 (git-add2400e16d88534) running on Windows 8 [or later] with Libevent 2.1.12-stable, OpenSSL 3.5.4, Zlib 1.3.1, Liblzma N/A, Libzstd N/A and Unknown N/A as libc.
+Jan 02 14:28:09.083 [notice] Tor can't help you if you use it wrong! Learn how to be safe at https://support.torproject.org/faq/staying-anonymous/
+Jan 02 14:28:09.094 [notice] Configuration file "C:\Users\12369\AppData\Roaming\tor\torrc" not present, using reasonable defaults.
+Jan 02 14:28:09.095 [warn] Path for GeoIPFile (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 14:28:09.095 [warn] Path for GeoIPv6File (<default>) is relative and will resolve to c:\Users\12369\Downloads\обходник\tor\<default>. Is this what you wanted?
+Jan 02 14:28:09.096 [notice] Opening Socks listener on 127.0.0.1:9050
+Jan 02 14:28:09.096 [notice] Opened Socks listener connection (ready) on 127.0.0.1:9050
+Jan 02 14:28:09.000 [notice] Set list of supported TLS groups to: ?*X25519MLKEM768 / ?SecP256r1MLKEM768 / *P-256:?X25519:P-224
+Jan 02 14:28:09.000 [notice] Bootstrapped 0% (starting): Starting
+Jan 02 14:28:10.000 [notice] Starting with guard context "default"
+Jan 02 14:28:12.000 [notice] Bootstrapped 5% (conn): Connecting to a relay
+Jan 02 14:28:12.000 [notice] Bootstrapped 10% (conn_done): Connected to a relay
+Jan 02 14:28:12.000 [notice] Bootstrapped 14% (handshake): Handshaking with a relay
+Jan 02 14:28:12.000 [notice] Bootstrapped 15% (handshake_done): Handshake with a relay done
+Jan 02 14:28:12.000 [notice] Bootstrapped 75% (enough_dirinfo): Loaded enough directory info to build circuits
+Jan 02 14:28:12.000 [notice] Bootstrapped 90% (ap_handshake_done): Handshake finished with a relay to build circuits
+Jan 02 14:28:12.000 [notice] Bootstrapped 95% (circuit_create): Establishing a Tor circuit
+Jan 02 14:28:12.000 [notice] Bootstrapped 100% (done): Done
