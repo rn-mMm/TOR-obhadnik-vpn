@@ -1,6 +1,5 @@
 # Обходник на основе тор
 
----
 
 Проект, который добовляет UI технологии Tor Expert Bundle с функцеей tor-relay-scanner от ValdikSS
 
