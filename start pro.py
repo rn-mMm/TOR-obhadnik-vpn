@@ -5,6 +5,7 @@ import ctypes
 from tkinter import *
 import json
 import darkdetect
+from tkinter import ttk, messagebox
 
 darkdetect.theme()
 
