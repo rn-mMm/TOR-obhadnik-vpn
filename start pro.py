@@ -4,7 +4,6 @@ import subprocess
 import os
 import ctypes
 from tkinter import *
-from tkinter import ttk, messagebox
 import json
 import darkdetect
 
