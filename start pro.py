@@ -1,249 +1,433 @@
-from settingsguipro import SettingsWindow 
-import threading
-import subprocess
-import os
 import ctypes
-from tkinter import *
-from tkinter import ttk, messagebox
 import json
+import os
+import subprocess
+from tkinter import *
+from tkinter import messagebox
+import threading
 import darkdetect
+import requests
+from bs4 import BeautifulSoup
+import sys
+import re
 
-darkdetect.theme()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SETTINGS_FILE = os.path.join(BASE_DIR, "settings.json")
+TOR_DIR = os.path.join(BASE_DIR, "tor")
+TOR_PATH = os.path.join(TOR_DIR, "tor.exe")
+TORRC_PATH = os.path.join(TOR_DIR, "torrc")
+SCANNER_PATH = os.path.join(BASE_DIR, "tor-relay-scanner-1.0.5.exe")
+SITES_FILE = os.path.join(BASE_DIR, "tt.txt")
+ICON_PATH = os.path.join(BASE_DIR, "unnamed.ico")
+
+token = r'^[a-zA-Z0-9_\-\.\:\\\/\(\)\s]+$'
+
+
+DARK_BG = "#2e2e2e"
+DARK_FG = "white"
+LIGHT_BG = "#f0f0f0"
+LIGHT_FG = "black"
+if getattr(sys, 'frozen', False):
+    app_path = sys.executable
+else:
+    app_path = os.path.abspath(__file__)
+
+def get_obfs4_bridges():
+    url = "https://bridges.torproject.org/bridges/en?transport=obfs4"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
+
+    response = requests.get(url, headers=headers, timeout=15)
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    bridgelines_div = soup.find("div", id="bridgelines")
+
+    if not bridgelines_div:
+        return []
+
+    raw_lines = bridgelines_div.get_text(separator="\n").splitlines()
+    bridges = [line.strip() for line in raw_lines if line.strip().startswith("obfs4 ")]
+
+    return bridges
+
+def get_webtunnel_bridges():
+    url = "https://bridges.torproject.org/bridges/en?transport=webtunnel"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
+
+    response = requests.get(url, headers=headers, timeout=15)
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    bridgelines_div = soup.find("div", id="bridgelines")
+
+    if not bridgelines_div:
+        return []
+
+    raw_lines = bridgelines_div.get_text(separator="\n").splitlines()
+    bridges2 = [line.strip() for line in raw_lines if line.strip().startswith("webtunnel ")]
+    return bridges2
+
+def get_bridges():
+    bridges3 = []
+    йцу = False
+    process = subprocess.Popen(
+        SCANNER_PATH,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="cp866",
+        creationflags=subprocess.CREATE_NO_WINDOW
+    )
+
+    for line in process.stdout:
+        if йцу:
+            bridges3.append(line.strip())
+        elif line.strip() == "The following relays are reachable this test attempt:" and not йцу:
+            йцу = True
+
+    process.wait()
+    return bridges3
+
+def load_config():
+    default_cfg = {
+        "whitelist": False,
+        "dark_mode": darkdetect.isDark()
+    }
+
+    if not os.path.exists(SETTINGS_FILE):
+        save_config(default_cfg)
+        return default_cfg
+
+    try:
+        with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default_cfg
+
+def save_config(cfg):
+  with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+    json.dump(cfg, f, indent=4, ensure_ascii=False)
+
+
+config = load_config()
+current_bg = DARK_BG if config.get("dark_mode") else LIGHT_BG
+current_fg = DARK_FG if config.get("dark_mode") else LIGHT_FG
 
 root = Tk()
 root.geometry("350x300")
 root.title("TOR обходник")
 root.resizable(False, False)
-
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TOR_PATH = os.path.join(BASE_DIR, 'tor', 'tor.exe')
-torrc_path = os.path.join(BASE_DIR, 'tor', 'torrc')
-PROXY_ON_BAT = os.path.join(BASE_DIR, 'Proxy_ON.bat')
-PROXY_OFF_BAT = os.path.join(BASE_DIR, 'Proxy_OFF.bat')
-SCANNER_PATH = os.path.join(BASE_DIR, 'tor-relay-scanner-1.0.5.exe')
-DARK_BG = '#2e2e2e'
-DARK_FG = 'white'
-LIGHT_BG = '#f0f0f0'
-LIGHT_FG = 'black'
-
-with open('settings.json', 'r', encoding='utf-8') as f:
-    config = json.load(f)
-
-if config['1']:
-    config["1"] = False
-    config["dark_mode"] = darkdetect.isDark()
-
-
-if config['dark_mode']:
-    current_bg = DARK_BG
-    current_fg = DARK_FG
-else:
-    current_bg = LIGHT_BG
-    current_fg = LIGHT_FG
-
-with open('settings.json', 'w', encoding='utf-8') as f:
-    json.dump(config, f, ensure_ascii=False, indent=4)
-
-def dark_mode():
-    if config['dark_mode']:
-        current_bg = DARK_BG
-        current_fg = DARK_FG
-    else:
-        current_bg = LIGHT_BG
-        current_fg = LIGHT_FG
-
 root.config(bg=current_bg)
 
-kernel32 = ctypes.WinDLL('kernel32')
-user32 = ctypes.WinDLL('user32')
+if os.path.exists(ICON_PATH):
+  root.iconbitmap(default=ICON_PATH)
+
 tor_process = None
 is_visible = False
+kernel32 = ctypes.WinDLL("kernel32")
+user32 = ctypes.WinDLL("user32")
 
-root.iconbitmap(default="unnamed.ico")
+class SettingsWindow:
 
-label = Label(text="привет это обдхадник", font=("Arial", 15), bg=current_bg, fg=current_fg)
-label.pack(pady=5)
-label2 = Label(text="обход выключен", font=("Arial", 21), fg="red", bg=current_bg)
-label2.pack(pady=5)
-def open_settings():
-    SettingsWindow(root)
+  def __init__(self, parent):
+    self.config = load_config()
+    self.window = Toplevel(parent)
+    self.window.geometry("350x300")
+    self.window.title("Настройки")
+    self.check_var = IntVar(value=1 if self.config.get("whitelist") else 0)
+    self.check_var2 = IntVar(value=1 if self.config.get("dark_mode") else 0)
+    self.setup_ui()
 
-def generate_pac():
+  def save_settings(self):
+    self.config["whitelist"] = bool(self.check_var.get())
+    self.config["dark_mode"] = bool(self.check_var2.get())
+    save_config(self.config)
+    messagebox.showinfo(
+        "Успех", "Настройки сохранены! Перезапустите программу и обход."
+    )
 
-    try:
-        with open('settings.json', 'r') as f:
-            settings = json.load(f)
-    except:
-        settings = {"whitelist": True}
+  def setup_ui(self):
+    bg = DARK_BG if self.config.get("dark_mode") else LIGHT_BG
+    fg = DARK_FG if self.config.get("dark_mode") else LIGHT_FG
+    self.window.config(bg=bg)
 
-    if not settings.get("whitelist", True):
-        pac_content = 'function FindProxyForURL(url, host) { return "PROXY 127.0.0.1:10808"; }'
-    else:
-        # Читаем сайты из tt.txt
-        sites = []
-        if os.path.exists('tt.txt'):
-            with open('tt.txt', 'r') as f:
-                sites = [line.strip() for line in f if line.strip()]
-        
-        # Формируем условия для PAC
-        conditions = " || ".join([f'shExpMatch(host, "*{site}*")' for site in sites])
-        if not conditions: conditions = "false"
-        
-        pac_content = f'''
-        function FindProxyForURL(url, host) {{
-            if ({conditions}) {{
-                return "PROXY 127.0.0.1:10808";
-            }}
-            return "DIRECT";
-        }}
-        '''
-    
-    with open('proxy.pac', 'w', encoding='utf-8') as f:
-        f.write(pac_content)
+    Checkbutton(
+        self.window,
+        text="Белый список",
+        variable=self.check_var,
+        bg=bg,
+        fg=fg,
+        selectcolor=bg,
+        activebackground=bg,
+        activeforeground=fg,
+    ).pack(pady=10)
+    Checkbutton(
+        self.window,
+        text="Темная тема",
+        variable=self.check_var2,
+        bg=bg,
+        fg=fg,
+        selectcolor=bg,
+        activebackground=bg,
+        activeforeground=fg,
+    ).pack(pady=10)
+    Button(self.window, text="Сохранить", command=self.save_settings).pack(
+        pady=10
+    )
+    Button(
+        self.window,
+        text="Открыть список сайтов",
+        command=self.open_sites_file,
+    ).pack(pady=5)
 
+  def open_sites_file(self):
+    if not os.path.exists(SITES_FILE):
+      with open(SITES_FILE, "w", encoding="utf-8") as f:
+        f.write("example.com\n")
+    os.startfile(SITES_FILE)
+
+
+def refresh_system_proxy():
+  ctypes.windll.Wininet.InternetSetOptionW(0, 39, 0, 0)
+  ctypes.windll.Wininet.InternetSetOptionW(0, 37, 0, 0)
 def find_and_apply_bridges():
-    def run_scanner():
-        btn_scan.config(state=DISABLED)
-        label2.config(text="Поиск мостов...", fg="orange")
-        
-        bridges_output = os.path.join(BASE_DIR, 'tor', 'found_bridges.txt')
-        torrc_path = os.path.join(BASE_DIR, 'tor', 'torrc')
-        
-        if not os.path.exists(os.path.join(BASE_DIR, 'tor')):
-            os.makedirs(os.path.join(BASE_DIR, 'tor'))
+  def run_fetch():
+    root.after(0, lambda: btn_scan.config(state=DISABLED))
+    root.after(0, lambda: label2.config(text="Получение мостов...", fg="orange"))
 
-        try:
-            
-            subprocess.run([SCANNER_PATH, "-g", "5", "-o", bridges_output], creationflags=0x08000000)
-            
-            if os.path.exists(bridges_output):
-                with open(bridges_output, 'r') as f:
-                    bridges = f.read().strip()
-                if bridges:
-                    with open(torrc_path, 'w') as torrc:
-                        # Убедитесь, что эти строки присутствуют для Reber/HTTP Tunneling
-                        torrc.write("HTTPSProxy 127.0.0.1:10808\n")
-                        torrc.write("Socks5Proxy 127.0.0.1:10808\n")
-                        torrc.write("HTTPTunnelPort 8118\n") # Это решит ошибку про HTTP протокол
-                        torrc.write("UseBridges 1\n")
-                        torrc.write(bridges)
-                else:
-                    label2.config(text="Не найдено", fg="red")
-            else:
-                label2.config(text="Ошибка сканера", fg="red")
-        except Exception as e:
-            messagebox.showerror("Ошибка", f"Ошибка: {e}")
-        finally:
-            btn_scan.config(state=NORMAL)
-    threading.Thread(target=run_scanner, daemon=True).start()
+    log_path = os.path.join(TOR_DIR, "tor.log")
+    data_dir = os.path.join(TOR_DIR, "Data")
+    pt_path = os.path.join(TOR_DIR, "pluggable_transports", "lyrebird.exe")
+    os.makedirs(TOR_DIR, exist_ok=True)
 
-style = ttk.Style()
-if config['dark_mode']:
-    style.configure("TButton",
-                    font=("Arial", 10),
-                    background="#232323", 
-                    foreground="white",    
-                    bordercolor="#282828"
-                    )
-    style.map("TButton",
-              background=[('active', "#151515")] 
-              )
-else:
-    style.configure("TButton",
-                    font=("Arial", 10),
-                    background=LIGHT_BG,
-                    foreground=LIGHT_FG
-                    )
-    style.map("TButton",
-              background=[('active', '#e1e1e1')]
-              )
-
-def click_button():
-    global tor_process
+    all_bridges = []
     try:
-        generate_pac()
-        
-        pac_path = "file:///" + os.path.abspath("proxy.pac").replace("\\", "/")
-        
-        subprocess.run(['reg', 'add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'AutoConfigURL', '/t', 'REG_SZ', '/d', pac_path, '/f'], creationflags=0x08000000)
-        subprocess.run(['reg', 'add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyEnable', '/t', 'REG_DWORD', '/d', '0', '/f'], creationflags=0x08000000)
-        
-        
-        ctypes.windll.Wininet.InternetSetOptionW(0, 39, 0, 0) 
-        ctypes.windll.Wininet.InternetSetOptionW(0, 37, 0, 0) 
-        if tor_process is None or tor_process.poll() is not None:
-            tor_process = subprocess.Popen(
-                [TOR_PATH, "-f", torrc_path, "--Log", "notice file tor.log"], 
-                creationflags=0x08000000, 
-                cwd=os.path.join(BASE_DIR, 'tor')
-            )
-        
-        label2.config(text="обход включен", fg="green")
+      all_bridges.extend(get_obfs4_bridges())
     except Exception as e:
-        messagebox.showerror("Ошибка", f"Не удалось запустить: {e}")
+      print(f"Ошибка получения obfs4: {e}")
 
-def click_button2():
+    try:
+      all_bridges.extend(get_webtunnel_bridges())
+    except Exception as e:
+      print(f"Ошибка получения webtunnel: {e}")
+    try:
+      all_bridges.extend(get_bridges())
+    except Exception as e:
+      print(f"Ошибка получения bridges: {e}")
+    if not all_bridges:
+      root.after(0, lambda: label2.config(text="Не удалось скачать мосты", fg="red"))
+      root.after(0, lambda: btn_scan.config(state=NORMAL))
+      return
 
-    subprocess.run(['reg', 'delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'AutoConfigURL', '/f'], creationflags=0x08000000)
-    subprocess.run(['reg', 'add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyEnable', '/t', 'REG_DWORD', '/d', '0', '/f'], creationflags=0x08000000)
-    
-    
-    ctypes.windll.Wininet.InternetSetOptionW(0, 39, 0, 0)
-    ctypes.windll.Wininet.InternetSetOptionW(0, 37, 0, 0)
-    
-    label2.config(text="обход выключен", fg="red")
+    try:
+      with open(TORRC_PATH, "w", encoding="utf-8") as torrc:
+        torrc.write("HTTPTunnelPort 127.0.0.1:8118\n")
+        torrc.write("SocksPort 127.0.0.1:9050\n")
+        torrc.write(f'ClientTransportPlugin obfs4,webtunnel exec {pt_path}\n')
+        torrc.write(f'Log notice file {log_path}\n')
+        torrc.write("UseBridges 1\n")
+        for b in all_bridges:
+          torrc.write(f"Bridge {b}\n")
 
+      root.after(0, lambda: label2.config(text=f"Мостов загружено: {len(all_bridges)}", fg="green"))
+    except Exception as e:
+      root.after(0, lambda: messagebox.showerror("Ошибка", f"Ошибка записи torrc: {e}"))
+    finally:
+      root.after(0, lambda: btn_scan.config(state=NORMAL))
+
+  threading.Thread(target=run_fetch, daemon=True).start()
+
+
+def enable_bypass():
+    global tor_process
+    if tor_process and tor_process.poll() is None:
+        tor_process.terminate()
+
+    if not os.path.exists(TORRC_PATH):
+        messagebox.showerror("Ошибка", "Сначала найдите мосты (файл torrc не создан)!")
+        return
+
+    log_path = os.path.join(TOR_DIR, "tor.log")
+    if os.path.exists(log_path):
+        try:
+            os.remove(log_path)
+        except Exception:
+            pass
+
+    label2.config(text="Подключение Tor...", fg="orange")
+
+    def start_tor():
+        global tor_process
+        tor_process = subprocess.Popen(
+            [TOR_PATH, "-f", TORRC_PATH],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            creationflags=subprocess.CREATE_NO_WINDOW,
+            cwd=TOR_DIR,
+        )
+
+        while tor_process.poll() is None:
+            if os.path.exists(log_path):
+                try:
+                    with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
+                        if "Bootstrapped 100%" in f.read():
+                            if config['whitelist']:
+                                PS1_FILE = os.path.join(BASE_DIR, "build_pac.ps1")
+                                subprocess.run([
+                                    "powershell",
+                                    "-NoProfile",
+                                    "-ExecutionPolicy", "Bypass",
+                                    "-File", PS1_FILE
+                                ], cwd=BASE_DIR, check=True)
+
+                                proxy_bat = os.path.join(BASE_DIR, "ON.bat")
+                                if os.path.exists(proxy_bat):
+                                    os.startfile(proxy_bat)
+                            else:
+                                proxy_bat = os.path.join(BASE_DIR, "Proxy_ON.bat")
+                                if os.path.exists(proxy_bat):
+                                    os.startfile(proxy_bat)
+
+                            root.after(0, lambda: label2.config(text="обход включен", fg="green"))
+                            return
+                except Exception:
+                    pass
+
+        err_output = tor_process.stdout.read() if tor_process.stdout else ""
+        if err_output:
+            with open(log_path, "w", encoding="utf-8") as f:
+                f.write(err_output)
+
+        root.after(0, lambda: label2.config(text="Ошибка Tor (жми F3)", fg="red"))
+
+    threading.Thread(target=start_tor, daemon=True).start()
 
 
 def toggle_console(event=None):
-    global is_visible
-    hWnd = kernel32.GetConsoleWindow()
-    if hWnd:
-        is_visible = not is_visible
-        user32.ShowWindow(hWnd, 5 if is_visible else 0)
+  global is_visible
+  hWnd = kernel32.GetConsoleWindow()
+  if hWnd:
+    is_visible = not is_visible
+    user32.ShowWindow(hWnd, 5 if is_visible else 0)
+
 
 def show_logs(event=None):
-    log_file = os.path.join(BASE_DIR, 'tor', 'tor.log')
-    if os.path.exists(log_file):
-        os.startfile(log_file)
-    else:
-        messagebox.showinfo("Инфо", "Лога нет. Сначала включи обход.")
+  log_file = os.path.join(TOR_DIR, "tor.log")
+  if os.path.exists(log_file):
+    os.startfile(log_file)
+  else:
+    messagebox.showinfo("Инфо", "Лога нет. Сначала включи обход.")
+def disable_bypass():
+  global tor_process
+  if config['whitelist']:
+      proxy_bat = os.path.join(BASE_DIR, "OFF.bat")
+      if os.path.exists(proxy_bat):
+            os.startfile(proxy_bat)
+  else:
+      proxy_bat = os.path.join(BASE_DIR, "Proxy_OFF.bat")
+      if os.path.exists(proxy_bat):
+            os.startfile(proxy_bat)
+
+  if tor_process and tor_process.poll() is None:
+    tor_process.terminate()
+    tor_process = None
+
+  label2.config(text="обход выключен", fg="red")
 
 def on_closing():
-    if messagebox.askokcancel("Выход", "Выйти и выключить обход?"):
-        subprocess.run([PROXY_OFF_BAT], shell=True, creationflags=0x08000000)
-        if tor_process:
-            tor_process.terminate()
-        root.destroy()
+  if messagebox.askokcancel("Выход", "Выйти и выключить обход?"):
+    disable_bypass()
+    root.destroy()
 
+label = Label(
+    root,
+    text="привет это обходник",
+    font=("Arial", 15),
+    bg=current_bg,
+    fg=current_fg,
+)
+if os.path.getsize(TORRC_PATH) == 0:
+    enable_bypass()
+label.pack(pady=5)
 
-root.protocol("WM_DELETE_WINDOW", on_closing)
-root.bind("<F3>", show_logs)
-root.bind("<F4>", toggle_console)
+label2 = Label(
+    root, text="обход выключен", font=("Arial", 21), fg="red", bg=current_bg
+)
+label2.pack(pady=5)
 
-
-
-
-btn_scan = Button(text="Найти рабочие мосты", command=find_and_apply_bridges, cursor="hand2",
-                  bg=current_bg, fg=current_fg, activebackground=DARK_BG, activeforeground=DARK_FG)
+btn_scan = Button(
+    root,
+    text="Найти рабочие мосты",
+    command=find_and_apply_bridges,
+    cursor="hand2",
+    bg=current_bg,
+    fg=current_fg,
+    activebackground=DARK_BG,
+    activeforeground=DARK_FG,
+)
 btn_scan.pack(pady=10, ipady=5)
 
 btn_frame = Frame(root, bg=current_bg)
 btn_frame.pack(pady=10)
 
-btn = Button(btn_frame, text="Включение", command=click_button, cursor="hand2",
-             bg=current_bg, fg=current_fg, activebackground=DARK_BG, activeforeground=DARK_FG)
-btn.pack(side='left', padx=5, ipady=15, ipadx=10)
+btn = Button(
+    btn_frame,
+    text="Включение",
+    command=enable_bypass,
+    cursor="hand2",
+    bg=current_bg,
+    fg=current_fg,
+    activebackground=DARK_BG,
+    activeforeground=DARK_FG,
+)
+btn.pack(side=LEFT, padx=5, ipady=15, ipadx=10)
 
-btn2 = Button(btn_frame, text="Выключение", command=click_button2, cursor="hand2",
-              bg=current_bg, fg=current_fg, activebackground=DARK_BG, activeforeground=DARK_FG)
-btn2.pack(side='right', padx=5, ipady=15, ipadx=10)
-btn_settings = Button(root, text="Настройки", command=open_settings, cursor="hand2",bg=current_bg, fg=current_fg, activebackground=DARK_BG, activeforeground=DARK_FG)
+btn2 = Button(
+    btn_frame,
+    text="Выключение",
+    command=disable_bypass,
+    cursor="hand2",
+    bg=current_bg,
+    fg=current_fg,
+    activebackground=DARK_BG,
+    activeforeground=DARK_FG,
+)
+btn2.pack(side=RIGHT, padx=5, ipady=15, ipadx=10)
+
+btn_settings = Button(
+    root,
+    text="Настройки",
+    command=lambda: SettingsWindow(root),
+    cursor="hand2",
+    bg=current_bg,
+    fg=current_fg,
+    activebackground=DARK_BG,
+    activeforeground=DARK_FG,
+)
 btn_settings.pack(pady=5)
 
+Label(
+    root,
+    text="F3 - Логи | F4 - Показать консоль Python",
+    font=("Arial", 8),
+    fg="gray",
+    bg=current_bg,
+).pack(side=BOTTOM)
 
-Label(text="F3 - Логи | F4 - Показать консоль Python", font=("Arial", 8), fg="gray", bg=current_bg).pack(side="bottom")
-
-
+root.protocol("WM_DELETE_WINDOW", on_closing)
+root.bind("<F3>", show_logs)
+root.bind("<F4>", toggle_console)
+print(os.path.abspath(__file__).lower())
+if not re.match(token, app_path):
+    if messagebox.askokcancel("Предупреждение", "У данной программы в пути есть Русские буквы или любые другие, но не Англилизкие буквы и стандартные символы, цифры. Из этого ТОР не будет работать. Вы уверены, что хотите запустить программу не по безопасному пути?"):
+        pass
+    else:
+        root.destroy()
 root.mainloop()

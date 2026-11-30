@@ -1,6 +1,5 @@
 {
     "whitelist": false,
-    "dark_mode": true,
-    "is_enabled": false,
-    "1": false
+    "dark_mode": false,
+    "is_enabled": false
 }
