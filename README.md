@@ -1,9 +1,12 @@
 # Обходник на основе тор
 
----
+
 Проект, который добовляет UI технологии Tor Expert Bundle с функцеей tor-relay-scanner от ValdikSS
 
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
+<a href="https://pypi.org/project/fastapi">
+    <img src="https://img.shields.io/pypi/pyversions/fastapi.svg?color=%2334D058" alt="Supported Python versions">
+</a>
 
 
 ## Пункты README
