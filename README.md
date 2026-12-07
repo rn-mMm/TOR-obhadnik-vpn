@@ -43,7 +43,6 @@
  - 2. Пройдите устоновку
  - 3. В открытом приложение выберете места, где у вас хакачен [Tor Expert Bundle](https://download.torproject.org/tor/) и [tor-relay-scanner](https://github.com/ValdikSS/tor-relay-scanner/releases) 
 
-Describe how to use the project here.
 <a name="qazw"></a>
 
 ## Планы
