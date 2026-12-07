@@ -4,7 +4,7 @@
 Проект, который добовляет UI технологии Tor Expert Bundle с функцеей tor-relay-scanner от ValdikSS
 
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
-<a href="https://pypi.org/project/fastapi">
+<a href="https://www.python.org/">
     <img src="[https://www.python.org/]" alt="Supported Python versions">
 </a>
 
