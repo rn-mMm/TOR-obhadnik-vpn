@@ -5,7 +5,7 @@
 
 ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
 <a href="https://pypi.org/project/fastapi">
-    <img src="https://img.shields.io/pypi/pyversions/fastapi.svg?color=%2334D058" alt="Supported Python versions">
+    <img src="[https://www.python.org/]" alt="Supported Python versions">
 </a>
 
 
